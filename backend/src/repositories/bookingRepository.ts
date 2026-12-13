@@ -61,4 +61,9 @@ export class BookingRepository {
     const rows = this.db.prepare(`${SELECT_BOOKING} WHERE b.user_id = ? ORDER BY b.booked_at DESC, b.id DESC`).all(userId) as BookingJoinRow[];
     return rows.map(toBookingDto);
   }
+
+  // ---- cancellation ----
+  markCancelled(id: number, cancelledAtIso: string): void {
+    this.db.prepare(`UPDATE bookings SET status = 'cancelled', cancelled_at = ? WHERE id = ?`).run(cancelledAtIso, id);
+  }
 }

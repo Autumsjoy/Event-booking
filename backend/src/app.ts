@@ -8,10 +8,12 @@ import { EventRepository } from './repositories/eventRepository';
 import { UserRepository } from './repositories/userRepository';
 import { authRoutes } from './routes/auth';
 import { bookingRoutes } from './routes/bookings';
+import { cancellationRoutes } from './routes/cancellation';
 import { eventRoutes } from './routes/events';
 import { eventSearchRoutes } from './routes/eventSearch';
 import { AuthService } from './services/authService';
 import { BookingService } from './services/bookingService';
+import { CancellationService } from './services/cancellationService';
 import { EventSearchService } from './services/eventSearchService';
 import { EventService } from './services/eventService';
 
@@ -36,6 +38,7 @@ export function createApp(db: Db, options: AppOptions = {}) {
   app.use('/api/events', eventRoutes(new EventService(events, clock)));
   app.use('/api', eventSearchRoutes(new EventSearchService(db, clock)));
   app.use('/api', bookingRoutes(new BookingService(db, events, bookings, clock)));
+  app.use('/api', cancellationRoutes(new CancellationService(db, events, bookings, clock)));
 
   app.use(notFoundHandler);
   app.use(errorHandler);
