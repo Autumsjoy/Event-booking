@@ -7,7 +7,9 @@ import { EventRepository } from './repositories/eventRepository';
 import { UserRepository } from './repositories/userRepository';
 import { authRoutes } from './routes/auth';
 import { eventRoutes } from './routes/events';
+import { eventSearchRoutes } from './routes/eventSearch';
 import { AuthService } from './services/authService';
+import { EventSearchService } from './services/eventSearchService';
 import { EventService } from './services/eventService';
 
 export interface AppOptions {
@@ -28,6 +30,7 @@ export function createApp(db: Db, options: AppOptions = {}) {
   app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
   app.use('/api/auth', authRoutes(new AuthService(users)));
   app.use('/api/events', eventRoutes(new EventService(events, clock)));
+  app.use('/api', eventSearchRoutes(new EventSearchService(db, clock)));
 
   app.use(notFoundHandler);
   app.use(errorHandler);
