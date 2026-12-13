@@ -3,9 +3,12 @@ import express from 'express';
 import { Clock, systemClock } from './clock';
 import { Db } from './db';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
+import { EventRepository } from './repositories/eventRepository';
 import { UserRepository } from './repositories/userRepository';
 import { authRoutes } from './routes/auth';
+import { eventRoutes } from './routes/events';
 import { AuthService } from './services/authService';
+import { EventService } from './services/eventService';
 
 export interface AppOptions {
   /** Override "now" (used by tests to exercise time-based rules). */
@@ -16,6 +19,7 @@ export interface AppOptions {
 export function createApp(db: Db, options: AppOptions = {}) {
   const clock = options.clock ?? systemClock;
   const users = new UserRepository(db);
+  const events = new EventRepository(db);
 
   const app = express();
   app.use(cors());
@@ -23,6 +27,7 @@ export function createApp(db: Db, options: AppOptions = {}) {
 
   app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
   app.use('/api/auth', authRoutes(new AuthService(users)));
+  app.use('/api/events', eventRoutes(new EventService(events, clock)));
 
   app.use(notFoundHandler);
   app.use(errorHandler);
